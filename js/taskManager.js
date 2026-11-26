@@ -9,9 +9,9 @@ class TaskManager {
     inicializarTarjetas(listaTareas) {
         this.listaTareas = listaTareas;
         const estadosIniciales = {
-            pendiente: "PORHACER",
-            "en-progreso": "EN PROGRESO",
-            completada: "COMPLETADA",
+            pendiente: "TODO",
+            "en-progreso": "IN PROGRESS",
+            completada: "DONE",
         };
 
         listaTareas.querySelectorAll(".card").forEach((tarjeta) => {
@@ -30,13 +30,23 @@ class TaskManager {
 
     addTask(name, description, dueDate, status) {
         this.currentId += 1;
+        const estadosFormulario = {
+            pendiente: "TODO",
+            "en-progreso": "IN PROGRESS",
+            completada: "DONE",
+        };
+
         this.tasks.push({
             id: this.currentId,
             name,
             description,
             dueDate,
-            status: "PORHACER",
+            status: estadosFormulario[status] || "TODO",
         });
+    }
+
+    getTaskById(taskId) {
+        return this.tasks.find((task) => task.id === Number(taskId));
     }
 
     deleteTask(taskId) {
@@ -67,7 +77,10 @@ class TaskManager {
                 return false;
             }
 
-            this.tasks = tareas;
+            this.tasks = tareas.map((task) => ({
+                ...task,
+                status: this.normalizarEstado(task.status),
+            }));
             this.currentId = Math.max(0, ...this.tasks.map((task) => Number(task.id) || 0));
             return true;
         } catch {
@@ -77,12 +90,12 @@ class TaskManager {
 
     createTaskHtml(task) {
         const estados = {
-            PORHACER: { nombre: "Por hacer", clase: "text-bg-warning" },
-            "EN PROGRESO": { nombre: "En progreso", clase: "text-bg-primary" },
-            COMPLETADA: { nombre: "Completada", clase: "text-bg-success" },
+            TODO: { nombre: "Por hacer", clase: "text-bg-warning" },
+            "IN PROGRESS": { nombre: "En progreso", clase: "text-bg-primary" },
+            DONE: { nombre: "Completada", clase: "text-bg-success" },
         };
-        const estado = estados[task.status] || estados.PORHACER;
-        const completada = task.status === "COMPLETADA";
+        const estado = estados[task.status] || estados.TODO;
+        const completada = task.status === "DONE";
         const fecha = new Date(`${task.dueDate}T00:00:00`).toLocaleDateString("es-CO", {
             day: "numeric",
             month: "long",
@@ -97,7 +110,7 @@ class TaskManager {
                         <p class="card-text">${this.escapeHtml(task.description)}</p>
                         <p class="card-text"><strong>Fecha:</strong> <time datetime="${this.escapeHtml(task.dueDate)}">${fecha}</time></p>
                         <p class="mb-3"><strong>Estado:</strong> <span class="badge ${estado.clase}">${estado.nombre}</span></p>
-                        <button type="button" class="btn ${completada ? "btn-outline-secondary" : "btn-outline-success"} task-status-toggle" aria-pressed="${completada}">${completada ? "Marcar como pendiente" : "Marcar como completada"}</button>
+                        <button type="button" class="btn ${completada ? "btn-outline-secondary" : "btn-outline-success"} done-button" ${completada ? "disabled" : ""}>${completada ? "Completada" : "Marcar como completada"}</button>
                         <button type="button" class="delete-button btn btn-danger">Eliminar</button>
                     </div>
                 </article>
@@ -110,13 +123,14 @@ class TaskManager {
         }
     }
 
-    cambiarEstadoTask(tarjeta) {
-        const task = this.tasks.find((tarea) => tarea.id === Number(tarjeta.dataset.taskId));
-        if (!task) {
-            return;
-        }
+    normalizarEstado(status) {
+        const estadosAnteriores = {
+            PORHACER: "TODO",
+            "EN PROGRESO": "IN PROGRESS",
+            COMPLETADA: "DONE",
+        };
 
-        task.status = task.status === "COMPLETADA" ? "PORHACER" : "COMPLETADA";
+        return estadosAnteriores[status] || status || "TODO";
     }
 
     escapeHtml(valor) {

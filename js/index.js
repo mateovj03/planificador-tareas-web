@@ -129,13 +129,18 @@ listaTareas.addEventListener("click", (evento) => {
     return;
   }
 
-  const boton = evento.target.closest(".task-status-toggle");
-  if (!boton || !listaTareas.contains(boton)) {
+  const botonCompletar = evento.target.closest(".done-button");
+  if (!botonCompletar || !listaTareas.contains(botonCompletar)) {
     return;
   }
 
-  const tarjeta = boton.closest(".card");
-  taskManager.cambiarEstadoTask(tarjeta);
+  const tarjeta = botonCompletar.closest("[data-task-id]");
+  const task = taskManager.getTaskById(Number(tarjeta.dataset.taskId));
+  if (!task) {
+    return;
+  }
+
+  task.status = "DONE";
   taskManager.save();
   taskManager.render();
 });
