@@ -24,6 +24,8 @@ function obtenerErroresFormulario(datos) {
 
   if (typeof fechaEntrega !== "string" || fechaEntrega === "") {
     errores.fechaEntrega = "Selecciona una fecha de entrega válida";
+  } else if (fechaEntrega < obtenerFechaHoy()) {
+    errores.fechaEntrega = "La fecha de entrega no puede ser anterior a hoy";
   }
 
   if (  typeof estado !== "string" || !["pendiente", "en-progreso", "completada"].includes(estado)) {
@@ -33,8 +35,19 @@ function obtenerErroresFormulario(datos) {
   return errores;
 }
 
+function obtenerFechaHoy() {
+  const hoy = new Date();
+  const año = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const día = String(hoy.getDate()).padStart(2, "0");
+
+  return `${año}-${mes}-${día}`;
+}
+
 const formularioTarea = document.querySelector("#task-form");
 const listaTareas = document.querySelector("#task-list");
+const entradaFechaEntrega = document.querySelector("#task-due-date");
+entradaFechaEntrega.min = obtenerFechaHoy();
 
 function enviarFormulario(evento) {
   evento.preventDefault();
@@ -123,6 +136,13 @@ listaTareas.addEventListener("click", (evento) => {
   if (botonEliminar) {
     const tareaPadre = botonEliminar.closest("[data-task-id]");
     const taskId = Number(tareaPadre.dataset.taskId);
+    const tarea = taskManager.getTaskById(taskId);
+    const nombreTarea = tarea ? tarea.name : "esta tarea";
+
+    if (!window.confirm(`¿Seguro que deseas eliminar "${nombreTarea}"?`)) {
+      return;
+    }
+
     taskManager.deleteTask(taskId);
     taskManager.save();
     taskManager.render();
@@ -140,7 +160,12 @@ listaTareas.addEventListener("click", (evento) => {
     return;
   }
 
-  task.status = "DONE";
+  if (task.status === "DONE") {
+    task.status = "TODO";
+  } else {
+    task.status = "DONE";
+  }
+
   taskManager.save();
   taskManager.render();
 });

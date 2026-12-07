@@ -62,64 +62,102 @@ class TaskManager {
     }
 
     save() {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.tasks));
+        const tasksJson = JSON.stringify(this.tasks);
+        localStorage.setItem("tasks", tasksJson);
+
+        const currentId = String(this.currentId);
+        localStorage.setItem("currentId", currentId);
+
+        // Mantiene una copia compatible con las versiones anteriores del proyecto.
+        localStorage.setItem(this.storageKey, tasksJson);
     }
 
     load() {
-        const tareasGuardadas = localStorage.getItem(this.storageKey);
-        if (!tareasGuardadas) {
-            return false;
-        }
+        const tasksJson = localStorage.getItem("tasks")
+            || localStorage.getItem(this.storageKey);
+        let tareasRecuperadas = false;
 
-        try {
-            const tareas = JSON.parse(tareasGuardadas);
-            if (!Array.isArray(tareas)) {
-                return false;
+        if (tasksJson !== null) {
+            try {
+                const tareas = JSON.parse(tasksJson);
+                if (Array.isArray(tareas)) {
+                    this.tasks = tareas.map((task) => ({
+                        ...task,
+                        status: this.normalizarEstado(task.status),
+                    }));
+                    tareasRecuperadas = true;
+                }
+            } catch {
+                tareasRecuperadas = false;
             }
-
-            this.tasks = tareas.map((task) => ({
-                ...task,
-                status: this.normalizarEstado(task.status),
-            }));
-            this.currentId = Math.max(0, ...this.tasks.map((task) => Number(task.id) || 0));
-            return true;
-        } catch {
-            return false;
         }
+
+        const currentId = localStorage.getItem("currentId");
+        if (currentId !== null) {
+            const currentIdGuardado = Number(currentId);
+            if (Number.isSafeInteger(currentIdGuardado) && currentIdGuardado >= 0) {
+                this.currentId = currentIdGuardado;
+            }
+        }
+
+        if (tareasRecuperadas) {
+            const ultimoIdDeTareas = Math.max(
+                0,
+                ...this.tasks.map((task) => Number(task.id) || 0),
+            );
+            this.currentId = Math.max(this.currentId, ultimoIdDeTareas);
+        }
+
+        return tareasRecuperadas;
     }
 
-    createTaskHtml(task) {
+    createTaskHtml(id, name, description, dueDate, status) {
         const estados = {
             TODO: { nombre: "Por hacer", clase: "text-bg-warning" },
             "IN PROGRESS": { nombre: "En progreso", clase: "text-bg-primary" },
             DONE: { nombre: "Completada", clase: "text-bg-success" },
         };
-        const estado = estados[task.status] || estados.TODO;
-        const completada = task.status === "DONE";
-        const fecha = new Date(`${task.dueDate}T00:00:00`).toLocaleDateString("es-CO", {
+        const estado = estados[status] || estados.TODO;
+        const completada = status === "DONE";
+        const fecha = new Date(`${dueDate}T00:00:00`).toLocaleDateString("es-CO", {
             day: "numeric",
             month: "long",
             year: "numeric",
         });
+        let claseTarjeta = "card h-100";
+        let claseTitulo = "card-title h5";
+        let claseBoton = "btn btn-outline-success";
+        let textoBoton = "Marcar como completada";
+
+        if (completada) {
+            claseTarjeta += " border-success bg-light";
+            claseTitulo += " text-decoration-line-through";
+            claseBoton = "btn btn-outline-warning";
+            textoBoton = "Marcar como pendiente";
+        }
 
         return `
-            <div class="col-12 col-md-6 col-lg-4">
-                <article class="card h-100${completada ? " border-success bg-light" : ""}" data-task-id="${task.id}">
-                    <div class="card-body">
-                        <h3 class="card-title h5${completada ? " text-decoration-line-through" : ""}">${this.escapeHtml(task.name)}</h3>
-                        <p class="card-text">${this.escapeHtml(task.description)}</p>
-                        <p class="card-text"><strong>Fecha:</strong> <time datetime="${this.escapeHtml(task.dueDate)}">${fecha}</time></p>
-                        <p class="mb-3"><strong>Estado:</strong> <span class="badge ${estado.clase}">${estado.nombre}</span></p>
-                        <button type="button" class="btn ${completada ? "btn-outline-secondary" : "btn-outline-success"} done-button" ${completada ? "disabled" : ""}>${completada ? "Completada" : "Marcar como completada"}</button>
-                        <button type="button" class="delete-button btn btn-danger">Eliminar</button>
+            <div class="task-item">
+                <article class="task-card${completada ? " completed" : ""}" data-task-id="${id}">
+                    <button type="button" class="task-check done-button" aria-pressed="${completada}" aria-label="${textoBoton}">
+                        <span aria-hidden="true"></span>
+                    </button>
+                    <div class="task-content">
+                        <h3>${this.escapeHtml(name)}</h3>
+                        <p>${this.escapeHtml(description)}</p>
+                        <p><time datetime="${this.escapeHtml(dueDate)}">${fecha}</time></p>
+                        <span class="task-status ${estado.clase}">${estado.nombre}</span>
                     </div>
+                    <button type="button" class="delete-button" aria-label="Eliminar ${this.escapeHtml(name)}">×</button>
                 </article>
             </div>`;
     }
 
     render() {
         if (this.listaTareas) {
-            this.listaTareas.innerHTML = this.tasks.map((task) => this.createTaskHtml(task)).join("");
+            this.listaTareas.innerHTML = this.tasks.map((task) => (
+                this.createTaskHtml(task.id, task.name, task.description, task.dueDate, task.status)
+            )).join("");
         }
     }
 

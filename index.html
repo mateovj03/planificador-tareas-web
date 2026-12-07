@@ -5,35 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Planificador de tareas</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <link href="css/styles.css" rel="stylesheet">
   </head>
   <body>
-    <header class="bg-primary py-4 text-white">
-      <div class="container">
-        <h1 class="mb-0">Lista de tareas</h1>
-      </div>
+    <header class="app-header">
+      <h1>Lista de tareas</h1>
     </header>
 
-    <main class="container py-4">
-      <div class="row">
-        <section class="col-4 align-self-start border p-3" aria-labelledby="form-title">
-          <h2 id="form-title" class="text-center">Registrar nueva tarea</h2>
+    <main class="app-layout">
+      <section class="form-column" aria-labelledby="form-title">
+          <div class="task-form-card">
+          <h2 id="form-title">Registrar nueva tarea</h2>
           <form id="task-form" novalidate>
-            <div class="mb-3">
+            <div class="form-field">
               <label for="task-name" class="form-label">Nombre</label>
               <input type="text" class="form-control" id="task-name" name="name" aria-describedby="task-name-error" required>
               <div id="task-name-error" class="invalid-feedback" aria-live="polite"></div>
             </div>
-            <div class="mb-3">
+            <div class="form-field">
               <label for="task-description" class="form-label">Descripción</label>
               <textarea class="form-control" id="task-description" name="description" rows="3" aria-describedby="task-description-error" required></textarea>
               <div id="task-description-error" class="invalid-feedback" aria-live="polite"></div>
             </div>
-            <div class="mb-3">
+            <div class="form-field">
               <label for="task-due-date" class="form-label">Fecha de entrega</label>
               <input type="date" class="form-control" id="task-due-date" name="dueDate" aria-describedby="task-due-date-error" required>
               <div id="task-due-date-error" class="invalid-feedback" aria-live="polite"></div>
             </div>
-            <div class="mb-3">
+            <div class="form-field">
               <label for="task-status" class="form-label">Estado</label>
               <select class="form-select" id="task-status" name="status" aria-describedby="task-status-error" required>
                 <option value="" selected disabled>Selecciona un estado</option>
@@ -43,13 +42,15 @@
               </select>
               <div id="task-status-error" class="invalid-feedback" aria-live="polite"></div>
             </div>
-            <button type="submit" class="btn">Agregar tarea</button>
+            <button type="submit" class="add-task-button">Agregar tarea</button>
           </form>
-        </section>
+          </div>
+      </section>
 
-        <section class="col-8" aria-labelledby="tasks-title">
-          <h2 id="tasks-title" class="mb-4">Lista de tareas</h2>
-          <div id="task-list" class="row g-3">
+      <section class="tasks-column" aria-labelledby="tasks-title">
+          <div class="tasks-panel">
+          <h2 id="tasks-title">Lista de tareas</h2>
+          <div id="task-list" class="task-list">
               <div class="col-12 col-md-6 col-lg-4">
                 <article class="card h-100">
                   <div class="card-body">
@@ -106,8 +107,8 @@
                 </article>
               </div>
           </div>
+          </div>
         </section>
-      </div>
     </main>
     <script src="js/taskManager.js" defer></script>
     <script src="js/index.js" defer></script>
