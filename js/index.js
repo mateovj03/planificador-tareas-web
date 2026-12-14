@@ -48,6 +48,17 @@ const formularioTarea = document.querySelector("#task-form");
 const listaTareas = document.querySelector("#task-list");
 const entradaFechaEntrega = document.querySelector("#task-due-date");
 entradaFechaEntrega.min = obtenerFechaHoy();
+let colorSeleccionado = "#ff2a85";
+
+document.querySelectorAll(".color-option").forEach((opcion) => {
+  opcion.addEventListener("click", () => {
+    document.querySelectorAll(".color-option").forEach((item) => {
+      item.setAttribute("aria-pressed", "false");
+    });
+    opcion.setAttribute("aria-pressed", "true");
+    colorSeleccionado = opcion.dataset.color;
+  });
+});
 
 function enviarFormulario(evento) {
   evento.preventDefault();
@@ -115,7 +126,7 @@ function enviarFormulario(evento) {
     return;
   }
 
-  taskManager.addTask(nombre, descripcion, fechaEntrega, estado);
+  taskManager.addTask(nombre, descripcion, fechaEntrega, estado, colorSeleccionado);
   taskManager.save();
   taskManager.render();
   formularioTarea.reset();

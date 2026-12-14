@@ -24,11 +24,12 @@ class TaskManager {
                 description: tarjeta.querySelector(".card-text").textContent.trim(),
                 dueDate: tarjeta.querySelector("time").dateTime,
                 status: estadosIniciales[estadoVisible] || "PORHACER",
+                color: "#ff2a85",
             });
         });
     }
 
-    addTask(name, description, dueDate, status) {
+    addTask(name, description, dueDate, status, color = "#ff2a85") {
         this.currentId += 1;
         const estadosFormulario = {
             pendiente: "TODO",
@@ -42,6 +43,7 @@ class TaskManager {
             description,
             dueDate,
             status: estadosFormulario[status] || "TODO",
+            color,
         });
     }
 
@@ -84,6 +86,9 @@ class TaskManager {
                     this.tasks = tareas.map((task) => ({
                         ...task,
                         status: this.normalizarEstado(task.status),
+                        color: ["#ff2a85", "#00d4ff", "#ffb703", "#8338ec"].includes(task.color)
+                            ? task.color
+                            : "#ff2a85",
                     }));
                     tareasRecuperadas = true;
                 }
@@ -111,7 +116,7 @@ class TaskManager {
         return tareasRecuperadas;
     }
 
-    createTaskHtml(id, name, description, dueDate, status) {
+    createTaskHtml(id, name, description, dueDate, status, color = "#ff2a85") {
         const estados = {
             TODO: { nombre: "Por hacer", clase: "text-bg-warning" },
             "IN PROGRESS": { nombre: "En progreso", clase: "text-bg-primary" },
@@ -135,10 +140,13 @@ class TaskManager {
             claseBoton = "btn btn-outline-warning";
             textoBoton = "Marcar como pendiente";
         }
+        const taskColor = ["#ff2a85", "#00d4ff", "#ffb703", "#8338ec"].includes(color)
+            ? color
+            : "#ff2a85";
 
         return `
             <div class="task-item">
-                <article class="task-card${completada ? " completed" : ""}" data-task-id="${id}">
+                <article class="task-card${completada ? " completed" : ""}" data-task-id="${id}" style="--task-color: ${taskColor}">
                     <button type="button" class="task-check done-button" aria-pressed="${completada}" aria-label="${textoBoton}">
                         <span aria-hidden="true"></span>
                     </button>
@@ -156,7 +164,7 @@ class TaskManager {
     render() {
         if (this.listaTareas) {
             this.listaTareas.innerHTML = this.tasks.map((task) => (
-                this.createTaskHtml(task.id, task.name, task.description, task.dueDate, task.status)
+                this.createTaskHtml(task.id, task.name, task.description, task.dueDate, task.status, task.color)
             )).join("");
         }
     }
